@@ -6,7 +6,7 @@
     "repository_role": "architecture-and-governance-reference"
   },
   "person": {
-    "canonical_name": "Wissam Haj Mohammed",
+    "canonical_name": "Wissam Haj Muhammad",
     "display_name_ar": "وسام حاج محمد",
     "roles": [
       "Founder",
@@ -15,10 +15,10 @@
     ]
   },
   "attribution": {
-    "author": "Wissam Haj Mohammed",
-    "architect": "Wissam Haj Mohammed",
-    "copyrightHolder": "Wissam Haj Mohammed",
-    "copyright_notice": "Copyright © 2026 Wissam Haj Mohammed. All rights reserved unless a component states otherwise.",
+    "author": "Wissam Haj Muhammad",
+    "architect": "Wissam Haj Muhammad",
+    "copyrightHolder": "Wissam Haj Muhammad",
+    "copyright_notice": "Copyright © 2026 Wissam Haj Muhammad. All rights reserved unless a component states otherwise.",
     "scope": "Architectural documentation, deterministic governance contracts, and original material committed to this repository by or for the named steward.",
     "exclusions": [
       "Third-party dependencies and their own notices or licenses.",
@@ -32,7 +32,7 @@
     "governance_boundary": "No metadata field authorizes a merge, release, branch-protection change, secret access, MCP call, or external action."
   },
   "citation": {
-    "preferred_citation": "Wissam Haj Mohammed. Qafila Systems Architecture: Provenance-First Fail-Closed Multi-Agent Governance. 2026.",
+    "preferred_citation": "Wissam Haj Muhammad. Qafila Systems Architecture: Provenance-First Fail-Closed Multi-Agent Governance. 2026.",
     "keywords": [
       "AI governance",
       "multi-agent systems",

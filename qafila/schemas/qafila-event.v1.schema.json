@@ -4,9 +4,9 @@
   "title": "Qafila Event v1",
   "description": "Contract for provenance-bound Qafila evidence events in deterministic dry-run mode.",
   "x-qafila-identity": {
-    "author": "Wissam Haj Mohammed",
-    "architect": "Wissam Haj Mohammed",
-    "copyrightHolder": "Wissam Haj Mohammed",
+    "author": "Wissam Haj Muhammad",
+    "architect": "Wissam Haj Muhammad",
+    "copyrightHolder": "Wissam Haj Muhammad",
     "identityRecord": "qafila/metadata/architectural-identity.v1.json",
     "attributionScope": "Schema authorship and architectural stewardship; not event-level provenance or an authorization grant."
   },

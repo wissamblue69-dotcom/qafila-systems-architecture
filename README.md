@@ -1,6 +1,6 @@
 # Qafila Systems Architecture
 
-> **Founder and Principal AI & Systems Architect:** **وسام حاج محمد — Wissam Haj Mohammed**
+> **Founder and Principal AI & Systems Architect:** **وسام حاج محمد — Wissam Haj Muhammad**
 
 **Qafila Systems Architecture** هو المستودع المرجعي لمعمارية القافلة: منظومة حوكمة متعددة الوكلاء تعتمد الإسناد أولاً، وسياسة الحجب عند الخطأ، وقرارات بشرية موثقة قبل الأفعال الخارجية. يوثق المستودع عقود الأحداث والسياسات الحتمية وإيصالات التشغيل وسجل التنسيق القابل للمراجعة.
 
@@ -33,7 +33,7 @@
 
 الصيغة المفضلة للإحالة:
 
-> Wissam Haj Mohammed. *Qafila Systems Architecture: Provenance-First Fail-Closed Multi-Agent Governance*. 2026.
+> Wissam Haj Muhammad. *Qafila Systems Architecture: Provenance-First Fail-Closed Multi-Agent Governance*. 2026.
 
 ## حدود النطاق
 

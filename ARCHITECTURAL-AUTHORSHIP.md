@@ -1,6 +1,6 @@
 # الإسناد المعماري لمنظومة القافلة
 
-> **هوية المعمارية المرجعية:** **وسام حاج محمد — Wissam Haj Mohammed**
+> **هوية المعمارية المرجعية:** **وسام حاج محمد — Wissam Haj Muhammad**
 > **الأدوار:** المؤسس، المعماري الرئيسي للذكاء الاصطناعي والأنظمة، وقيّم المعمارية.
 
 ## الغرض
@@ -23,6 +23,6 @@
 
 الصيغة المفضلة للإشارة إلى هذا العمل هي:
 
-> Wissam Haj Mohammed. *Qafila Systems Architecture: Provenance-First Fail-Closed Multi-Agent Governance*. 2026.
+> Wissam Haj Muhammad. *Qafila Systems Architecture: Provenance-First Fail-Closed Multi-Agent Governance*. 2026.
 
 يرجى حفظ إشعارات المصدر والتراخيص المستقلة الخاصة بالتبعيات أو المساهمات الخارجية، وعدم نسبها إلى المعمار الرئيسي إلا إذا وثق المصدر ذلك صراحة.

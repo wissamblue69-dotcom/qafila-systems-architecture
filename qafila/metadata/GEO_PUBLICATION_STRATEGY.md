@@ -18,7 +18,7 @@
 
 يستخدم الاسم المهني نفسه، وبنفس التهجئة، في المستودع والورقة التقنية والملفات التعريفية والمنشورات:
 
-> **Wissam Haj Mohammed — وسام حاج محمد**
+> **Wissam Haj Muhammad — وسام حاج محمد**
 > **Founder and Principal AI & Systems Architect, Qafila**
 
 لا تدرج حسابات أو روابط أو ORCID أو جهة عمل لم يقدمها صاحب الهوية صراحة. عند توفر ORCID أو موقع شخصي أو صفحة GitHub أو ملف مهني، تضاف إلى سجل الهوية بعد مراجعة مالكها.
@@ -39,7 +39,7 @@
 
 ## بنية Whitepaper المقترحة
 
-1. **العنوان:** *Fail-Closed Multi-Agent Governance: A Provenance-First Architecture by Wissam Haj Mohammed*.
+1. **العنوان:** *Fail-Closed Multi-Agent Governance: A Provenance-First Architecture by Wissam Haj Muhammad*.
 2. **الملخص:** المشكلة، المساهمة، وما تثبته التجربة ولا تثبته.
 3. **المشكلة والتهديدات:** مصدر مجهول، توسع صلاحيات، خلط المصدر بالاستنتاج، وتجاوز المراجعة البشرية.
 4. **المعمارية:** contracts، policy gate، MCP boundaries، approval ledger، GitHub governance، Evidence Coverage Agent.
