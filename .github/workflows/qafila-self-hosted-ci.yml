@@ -6,11 +6,9 @@ on:
     paths:
       - "qafila/**"
       - ".github/workflows/qafila-self-hosted-ci.yml"
-  pull_request:
-    branches: ["main", "master"]
-    paths:
-      - "qafila/**"
-      - ".github/workflows/qafila-self-hosted-ci.yml"
+  # Intentionally no pull_request trigger: this workflow targets a self-hosted runner
+  # in a public repository and must not execute untrusted PR code until the runner
+  # is ephemeral or otherwise restricted and explicitly approved.
   workflow_dispatch:
 
 permissions:
@@ -36,7 +34,7 @@ jobs:
       QAFILA_NETWORK_EGRESS: deny
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
 
@@ -90,7 +88,7 @@ jobs:
 
       - name: Publish local-runner evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: qafila-self-hosted-evidence-${{ github.run_id }}
           if-no-files-found: error
