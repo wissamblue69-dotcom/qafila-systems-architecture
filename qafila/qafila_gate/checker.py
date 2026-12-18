@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -75,6 +76,65 @@ def nonempty_string(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def is_datetime(value: Any) -> bool:
+    pattern = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})"
+    if not isinstance(value, str) or re.fullmatch(pattern, value) is None:
+        return False
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None and parsed.utcoffset() is not None
+
+
+def _bounded_string(value: Any, minimum: int, maximum: int) -> bool:
+    return isinstance(value, str) and minimum <= len(value) <= maximum
+
+
+def event_schema_valid(event: Any) -> bool:
+    """Check qafila-event.v1 constraints without an external JSON Schema dependency."""
+    if not isinstance(event, dict) or set(event) != EVENT_KEYS:
+        return False
+    if not re.fullmatch(r"evt_[A-Za-z0-9_-]{8,128}", event["event_id"] if isinstance(event["event_id"], str) else ""):
+        return False
+    if event["schema_version"] != "qafila-event.v1" or not is_datetime(event["created_at"]):
+        return False
+    if not _bounded_string(event["source_ref"], 3, 256):
+        return False
+    if not _bounded_string(event["actor_ref"], 3, 256):
+        return False
+    if not _bounded_string(event["correlation_id"], 8, 256) or not is_sha256(event["idempotency_key"]):
+        return False
+    if not isinstance(event["content_type"], str) or event["content_type"] not in ALLOWED_CONTENT_TYPES:
+        return False
+    if (
+        not isinstance(event["classification"], str)
+        or event["classification"] not in ALLOWED_CLASSIFICATIONS
+        or not isinstance(event["status"], str)
+        or event["status"] not in ALLOWED_STATUSES
+    ):
+        return False
+
+    payload = event["payload"]
+    if not isinstance(payload, dict) or set(payload) - PAYLOAD_KEYS or not {"text", "payload_hash"}.issubset(payload):
+        return False
+    if not _bounded_string(payload["text"], 1, 50000) or not is_sha256(payload["payload_hash"]):
+        return False
+    for field in ("original_term", "normalized_label"):
+        value = payload.get(field)
+        if value is not None and not _bounded_string(value, 0, 2048):
+            return False
+    relations = payload.get("relations")
+    if relations is not None and (
+        not isinstance(relations, list)
+        or len(relations) > 100
+        or not all(_bounded_string(item, 1, 256) for item in relations)
+    ):
+        return False
+
+    return True
+
+
 def hold(policy: dict[str, Any], fixture_id: str, reason: str, payload_hash: str | None) -> Finding:
     receipt_input = {
         "fixture_id": fixture_id,
@@ -96,22 +156,7 @@ def hold(policy: dict[str, Any], fixture_id: str, reason: str, payload_hash: str
 def validate_event(event: Any, policy: dict[str, Any], fixture_id: str, operation: str = "validate") -> Finding:
     """Return allow or hold with deterministic reason; never raises for malformed fixture data."""
     payload_hash: str | None = None
-    if not isinstance(event, dict):
-        return hold(policy, fixture_id, "schema_invalid", payload_hash)
-    if policy.get("reject_unknown_properties") and set(event) - EVENT_KEYS:
-        return hold(policy, fixture_id, "schema_invalid", payload_hash)
-    if not EVENT_KEYS.issubset(event):
-        return hold(policy, fixture_id, "schema_invalid", payload_hash)
-    if event.get("schema_version") != "qafila-event.v1":
-        return hold(policy, fixture_id, "schema_invalid", payload_hash)
-    if not nonempty_string(event.get("event_id")) or not str(event["event_id"]).startswith("evt_"):
-        return hold(policy, fixture_id, "schema_invalid", payload_hash)
-    scalar_fields = ("created_at", "source_ref", "actor_ref", "correlation_id", "idempotency_key")
-    if not all(nonempty_string(event.get(field)) for field in scalar_fields):
-        return hold(policy, fixture_id, "schema_invalid", payload_hash)
-    if event.get("content_type") not in ALLOWED_CONTENT_TYPES:
-        return hold(policy, fixture_id, "schema_invalid", payload_hash)
-    if event.get("classification") not in ALLOWED_CLASSIFICATIONS or event.get("status") not in ALLOWED_STATUSES:
+    if not event_schema_valid(event):
         return hold(policy, fixture_id, "schema_invalid", payload_hash)
     if operation not in policy["operations"]["allowed"]:
         return hold(policy, fixture_id, "operation_denied", payload_hash)
@@ -119,10 +164,6 @@ def validate_event(event: Any, policy: dict[str, Any], fixture_id: str, operatio
         return hold(policy, fixture_id, "source_not_allowed", payload_hash)
 
     payload = event.get("payload")
-    if not isinstance(payload, dict) or set(payload) - PAYLOAD_KEYS or not {"text", "payload_hash"}.issubset(payload):
-        return hold(policy, fixture_id, "schema_invalid", payload_hash)
-    if not nonempty_string(payload.get("text")) or not is_sha256(payload.get("payload_hash")):
-        return hold(policy, fixture_id, "schema_invalid", payload_hash)
     payload_hash = payload["payload_hash"]
     canonical_payload = {key: payload.get(key) for key in sorted(PAYLOAD_KEYS - {"payload_hash"})}
     expected_payload_hash = sha256(canonical_payload)
@@ -131,11 +172,18 @@ def validate_event(event: Any, policy: dict[str, Any], fixture_id: str, operatio
 
     provenance = event.get("provenance")
     required_provenance = policy["required_provenance_fields"]
-    if not isinstance(provenance, dict) or set(provenance) - PROVENANCE_KEYS:
+    if not isinstance(provenance, dict) or set(provenance) != PROVENANCE_KEYS:
         return hold(policy, fixture_id, "provenance_missing", payload_hash)
     if not all(nonempty_string(provenance.get(field)) for field in required_provenance):
         return hold(policy, fixture_id, "provenance_missing", payload_hash)
-    if provenance.get("extraction_method") not in ALLOWED_EXTRACTION_METHODS or not is_sha256(provenance.get("source_hash")):
+    if (
+        not _bounded_string(provenance["uri"], 3, 4096)
+        or not _bounded_string(provenance["locator"], 1, 2048)
+        or not isinstance(provenance["extraction_method"], str)
+        or provenance["extraction_method"] not in ALLOWED_EXTRACTION_METHODS
+        or not is_sha256(provenance["source_hash"])
+        or not is_datetime(provenance["captured_at"])
+    ):
         return hold(policy, fixture_id, "provenance_missing", payload_hash)
 
     expected_idempotency = sha256({
@@ -162,6 +210,24 @@ def validate_event(event: Any, policy: dict[str, Any], fixture_id: str, operatio
         receipt_hash=sha256(receipt_input),
         policy_version=policy["policy_version"],
     )
+
+
+def validate_batch(
+    fixtures: Iterable[tuple[str, Any, str]], policy: dict[str, Any]
+) -> list[Finding]:
+    """Validate fixtures in order and hold repeated valid idempotency keys."""
+    seen_idempotency_keys: set[str] = set()
+    findings: list[Finding] = []
+    for fixture_id, event, operation in fixtures:
+        finding = validate_event(event, policy, fixture_id, operation)
+        if finding.status == "allow":
+            idempotency_key = event["idempotency_key"]
+            if idempotency_key in seen_idempotency_keys:
+                finding = hold(policy, fixture_id, "duplicate_event", finding.payload_hash)
+            else:
+                seen_idempotency_keys.add(idempotency_key)
+        findings.append(finding)
+    return findings
 
 
 def iter_fixtures(paths: Iterable[Path]) -> Iterable[tuple[str, dict[str, Any], str]]:

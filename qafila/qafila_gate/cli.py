@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from qafila_gate.checker import iter_fixtures, load_json, validate_event, write_benchmark, write_jsonl
+from qafila_gate.checker import iter_fixtures, load_json, validate_batch, write_benchmark, write_jsonl
 
 
 def parse_args() -> argparse.Namespace:
@@ -30,9 +30,7 @@ def main() -> int:
         return 2
     args.artifacts.mkdir(parents=True, exist_ok=True)
     policy = load_json(args.policy)
-    findings = []
-    for fixture_id, event, operation in iter_fixtures(fixtures):
-        findings.append(validate_event(event, policy, fixture_id, operation))
+    findings = validate_batch(iter_fixtures(fixtures), policy)
 
     holds = [finding.as_dict() for finding in findings if finding.status == "hold"]
     all_findings = [finding.as_dict() for finding in findings]
@@ -50,9 +48,12 @@ def main() -> int:
         "network_egress": policy.get("network_egress"),
         "expected": args.expect,
         "passed": (
-            args.expect == "mixed"
-            or (args.expect == "allow" and all(finding.status == "allow" for finding in findings))
+            (args.expect == "allow" and all(finding.status == "allow" for finding in findings))
             or (args.expect == "hold" and all(finding.status == "hold" for finding in findings))
+            or (
+                args.expect == "mixed"
+                and {finding.status for finding in findings} == {"allow", "hold"}
+            )
         ),
     }
     with (args.artifacts / "summary.json").open("w", encoding="utf-8") as handle:

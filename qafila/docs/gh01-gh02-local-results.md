@@ -1,8 +1,8 @@
 # نتائج التشغيل المحلي: GH-01 وGH-02
 
-**التاريخ:** 22 أغسطس 2026
-**نطاق التنفيذ:** محلي فقط داخل `/home/ubuntu/qafila-deterministic-gate`.
-**النشاط الخارجي:** لا توجد عمليات GitHub أو MCP أو بريد أو شبكة؛ السياسة تسجل `network_egress: deny`.
+**تاريخ إعادة التحقق:** 18 ديسمبر 2026
+**نطاق التنفيذ:** محلي فقط في فرع العمل؛ أعيد توليد fixtures وشُغّلت الأدوات من المستودع الحالي. ملفات artifacts التفصيلية محفوظة مؤقتًا تحت `/tmp/alqafila-final-gh01` و`/tmp/alqafila-final-gh02`.
+**النشاط الخارجي:** لم تُنفذ عمليات GitHub أو MCP أو بريد أو نشر؛ السياسة تسجل `network_egress: deny`.
 
 ## GH-01 — حتمية فاحص البوابة
 
@@ -31,17 +31,19 @@
 
 > **النتيجة:** حققت حزمة fixtures الحالية معدل حجب 100% للحالات السلبية المعرفة، قبل أي Adapter أو استدعاء شبكي. هذا يثبت فاعلية السياسة المحددة في هذه الحزمة، ولا يعني اكتشاف كل فئة خطأ مستقبلية من دون توسيع fixtures.
 
+اجتازت اختبارات الوحدة الستة، بما فيها اختبار حالات provenance، والمخطط، ومفتاح idempotency المكرر، وتوقع `mixed`. أعيد توليد fixtures ولم ينتج عنها تغيير في ملفات fixtures المتتبعة.
+
 ## ملفات الدليل
 
 | الملف | دوره |
 |---|---|
-| `artifacts/gh01-run-a/benchmark.csv` | نتيجة الجولة الأولى. |
-| `artifacts/gh01-run-b/benchmark.csv` | نتيجة الجولة الثانية. |
-| `artifacts/determinism.diff.json` | يثبت تطابق الحقول الحتمية. |
-| `artifacts/gh02-negative/hold_register.jsonl` | سجل حالات الحجب العشر. |
-| `artifacts/gh02-negative/benchmark.csv` | قياس الحزمة السلبية. |
-| `artifacts/gh02-negative/summary.json` | ملخص آلي للنتيجة. |
+| `/tmp/alqafila-final-gh01/run-a/benchmark.csv` | نتيجة الجولة الأولى. |
+| `/tmp/alqafila-final-gh01/run-b/benchmark.csv` | نتيجة الجولة الثانية. |
+| `/tmp/alqafila-final-gh01/determinism.diff.json` | مقارنة الحقول الحتمية؛ `matches: true`. |
+| `/tmp/alqafila-final-gh02/hold_register.jsonl` | سجل حالات الحجب العشر وأسبابها. |
+| `/tmp/alqafila-final-gh02/benchmark.csv` | قياس الحزمة السلبية. |
+| `/tmp/alqafila-final-gh02/summary.json` | ملخص آلي للنتيجة. |
 
 ## خطوة التحسين التالية
 
-يجب إضافة unit tests مستقلة للفاحص، وتثبيت نسخة Python وبيئة GitHub runner عند إدخاله في أول PR تجريبي. وبعد ذلك فقط يثبت الاسم النهائي للـjob ويصبح مرشحاً لـrequired status check في branch protection.
+الخطوة التالية هي مراجعة diff والتأكد من قبول مالك المستودع قبل أي نشر لهذه التغييرات. لم تُرفع الفروع، ولم يُفتح PR أو تُغيّر إعدادات حماية الفروع؛ يمكن تقييم جعل CI فحصًا مطلوبًا بعد مراجعة PR تجريبي وبموافقة المالك.

@@ -39,6 +39,9 @@ jobs:
           python3 qafila/scripts/make_fixtures.py
           git diff --exit-code -- qafila/fixtures
 
+      - name: Run governance unit tests
+        run: python3 -m unittest discover -s qafila/tests -v
+
       - name: GH-01 run A — valid event
         run: |
           set -euo pipefail
